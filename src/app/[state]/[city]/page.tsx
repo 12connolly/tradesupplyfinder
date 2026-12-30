@@ -17,7 +17,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const city = getCityBySlug(params.state, params.city);
   if (!city) return {};
 
-  const suppliers = getSuppliersByCity(city.name);
+  const suppliers = getSuppliersByCity(city);
 
   return {
     title: `Trade Supply Houses in ${city.name}, ${city.stateAbbr}`,
@@ -30,7 +30,7 @@ export default function CityPage({ params }: Props) {
   const city = getCityBySlug(params.state, params.city);
   if (!city) notFound();
 
-  const suppliers = getSuppliersByCity(city.name);
+  const suppliers = getSuppliersByCity(city);
   const categories = getAllTradeCategories();
 
   return (
