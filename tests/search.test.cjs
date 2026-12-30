@@ -20,19 +20,25 @@ function search(t) {
     createElement(SearchBar, { cities: options }));
   global.document = new EventTarget();
   let tree;
+  const input = () => tree.root.findByType('input').props;
+  const focusInput = t.mock.fn(() => input().onFocus());
   act(() => {
-    tree = create(view(cities), { createNodeMock: () => ({ contains: () => false }) });
+    tree = create(view(cities), {
+      createNodeMock: ({ type }) => type === 'input' ? { focus: focusInput } : { contains: () => false },
+    });
   });
   t.after(() => {
     act(() => tree.unmount());
     delete global.document;
   });
-  const input = () => tree.root.findByType('input').props;
   const options = () => tree.root.findAllByProps({ type: 'button' });
   return {
-    paths, input, options,
+    paths, input, options, focusInput,
     type: value => act(() => input().onChange({ target: { value } })),
-    key: key => act(() => input().onKeyDown({ key, preventDefault() {} })),
+    key: (key, target = tree.root.findByType('input')) => act(() => {
+      // React Test Renderer doesn't bubble keyboard events.
+      for (let node = target; node; node = node.parent) node.props.onKeyDown?.({ key, preventDefault() {} });
+    }),
     submit: () => act(() => tree.root.findByType('form').props.onSubmit({ preventDefault() {} })),
     click: index => act(() => options()[index].props.onClick()),
     update: options => act(() => tree.update(view(options))),
@@ -95,4 +101,18 @@ test('changing result order cannot redirect a highlighted city', (t) => {
   bar.update([...cities].reverse());
   bar.submit();
   assert.deepEqual(bar.paths, ['/illinois/aurora']);
+});
+
+test('Escape from a tab-focused option returns focus to the input and clears the highlight', (t) => {
+  const bar = search(t);
+  bar.type('San');
+  const option = bar.options()[1];
+  act(() => option.props.onFocus());
+  assert.equal(option.props['aria-selected'], true);
+  bar.key('Escape', option);
+  assert.equal(bar.input()['aria-expanded'], false);
+  assert.equal(bar.focusInput.mock.callCount(), 1);
+  assert.equal(bar.input()['aria-activedescendant'], undefined);
+  bar.submit();
+  assert.deepEqual(bar.paths, ['/california/san-jose']);
 });

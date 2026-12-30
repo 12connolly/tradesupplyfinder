@@ -25,6 +25,7 @@ export default function SearchBar({ cities }: Props) {
   const [showDropdown, setShowDropdown] = useState(false);
   const [highlightedPath, setHighlightedPath] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const listId = useId();
   const router = useRouter();
 
@@ -65,7 +66,6 @@ export default function SearchBar({ cities }: Props) {
   }
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Escape') return closeDropdown();
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     event.preventDefault();
     if (filtered.length === 0) return closeDropdown();
@@ -83,12 +83,19 @@ export default function SearchBar({ cities }: Props) {
       ref={wrapperRef}
       className="relative mx-auto max-w-xl"
       style={{ zIndex: 50 }}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || !expanded) return;
+        event.preventDefault();
+        inputRef.current?.focus();
+        closeDropdown();
+      }}
       onBlur={(event) => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) closeDropdown();
       }}
     >
       <form onSubmit={handleSubmit} className="flex rounded-xl bg-white p-2">
         <input
+          ref={inputRef}
           type="text"
           value={query}
           onChange={(event) => {
