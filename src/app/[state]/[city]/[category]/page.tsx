@@ -21,7 +21,7 @@ export function generateMetadata({ params }: Props): Metadata {
   const category = getTradeCategoryBySlug(params.category);
   if (!city || !category) return {};
 
-  const suppliers = getSuppliersByCityAndTrade(city.name, category.slug);
+  const suppliers = getSuppliersByCityAndTrade(city, category.slug);
 
   return {
     title: `${category.title} in ${city.name}, ${city.stateAbbr}`,
@@ -35,7 +35,7 @@ export default function CategoryPage({ params }: Props) {
   const category = getTradeCategoryBySlug(params.category);
   if (!city || !category) notFound();
 
-  const suppliers = getSuppliersByCityAndTrade(city.name, category.slug);
+  const suppliers = getSuppliersByCityAndTrade(city, category.slug);
   const otherCategories = getAllTradeCategories().filter((entry) => entry.slug !== category.slug);
 
   return (

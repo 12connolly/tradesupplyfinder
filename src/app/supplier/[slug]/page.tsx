@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { BreadcrumbSchema, LocalBusinessSchema } from '@/components/SchemaMarkup';
-import { getAllSuppliers, getCityByName, getSupplierBySlug, getTradeCategoryBySlug } from '@/lib/data';
+import { getAllSuppliers, getSupplierBySlug, getSupplierCity, getTradeCategoryBySlug } from '@/lib/data';
 
 interface Props {
   params: { slug: string };
@@ -31,7 +31,7 @@ export default function SupplierPage({ params }: Props) {
   const supplier = getSupplierBySlug(params.slug);
   if (!supplier) notFound();
 
-  const city = getCityByName(supplier.city);
+  const city = getSupplierCity(supplier);
   if (!city) notFound();
 
   return (

@@ -27,28 +27,31 @@ export function getCityBySlug(stateSlug: string, citySlug: string): City | undef
   return cities.find((city) => city.stateSlug === stateSlug && city.slug === citySlug);
 }
 
-export function getCityByName(cityName: string): City | undefined {
-  return cities.find((city) => city.name === cityName);
+function isInCity(supplier: Supplier, city: City): boolean {
+  return supplier.stateAbbr === city.stateAbbr && supplier.city === city.name;
+}
+
+export function getSupplierCity(supplier: Supplier): City | undefined {
+  return cities.find((city) => isInCity(supplier, city));
 }
 
 export function getCitiesByState(stateSlug: string): City[] {
   return cities.filter((city) => city.stateSlug === stateSlug);
 }
 
-export function getSuppliersByCity(cityName: string): Supplier[] {
+export function getSuppliersByCity(city: City): Supplier[] {
   return suppliers
-    .filter((supplier) => supplier.city === cityName)
+    .filter((supplier) => isInCity(supplier, city))
     .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
 }
 
-export function getSuppliersByCityAndTrade(cityName: string, trade: TradeCategorySlug): Supplier[] {
-  return getSuppliersByCity(cityName).filter((supplier) => supplier.trades.includes(trade));
+export function getSuppliersByCityAndTrade(city: City, trade: TradeCategorySlug): Supplier[] {
+  return getSuppliersByCity(city).filter((supplier) => supplier.trades.includes(trade));
 }
 
 export function getSuppliersByState(stateSlug: string): Supplier[] {
-  const stateCities = new Set(getCitiesByState(stateSlug).map((city) => city.name));
   return suppliers
-    .filter((supplier) => stateCities.has(supplier.city))
+    .filter((supplier) => getSupplierCity(supplier)?.stateSlug === stateSlug)
     .sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
 }
 
@@ -80,7 +83,7 @@ export function getAllStatesWithCounts(): { name: string; slug: string; cityCoun
   }
 
   for (const supplier of suppliers) {
-    const city = getCityByName(supplier.city);
+    const city = getSupplierCity(supplier);
     if (!city) continue;
 
     const record = byState.get(city.stateSlug);
@@ -90,23 +93,6 @@ export function getAllStatesWithCounts(): { name: string; slug: string; cityCoun
   }
 
   return Array.from(byState.values()).sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export function getTradeCoverageCounts(): Record<TradeCategorySlug, number> {
-  const counts: Record<TradeCategorySlug, number> = {
-    plumbing: 0,
-    hvac: 0,
-    electrical: 0,
-    general: 0,
-  };
-
-  for (const supplier of suppliers) {
-    for (const trade of supplier.trades) {
-      counts[trade] += 1;
-    }
-  }
-
-  return counts;
 }
 
 export function getNearbyCities(city: City, limit = 6): City[] {

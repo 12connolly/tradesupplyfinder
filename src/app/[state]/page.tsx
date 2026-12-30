@@ -33,6 +33,8 @@ export default function StatePage({ params }: Props) {
   const stateName = getStateNameFromSlug(params.state);
   const suppliers = getSuppliersByState(params.state);
 
+  const tradeCount = new Set(suppliers.flatMap((supplier) => supplier.trades)).size;
+
   return (
     <>
       <BreadcrumbSchema
@@ -69,8 +71,8 @@ export default function StatePage({ params }: Props) {
             <p className="mt-1 text-xs text-gray-500">Top Rating</p>
           </div>
           <div className="rounded-xl border border-gray-200 bg-white p-5 text-center">
-            <p className="text-3xl font-extrabold text-navy-800">4</p>
-            <p className="mt-1 text-xs text-gray-500">Trade Types</p>
+            <p className="text-3xl font-extrabold text-navy-800">{tradeCount}</p>
+            <p className="mt-1 text-xs text-gray-500">Trade Type{tradeCount === 1 ? '' : 's'}</p>
           </div>
         </div>
 

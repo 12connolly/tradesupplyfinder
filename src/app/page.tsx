@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import SearchBar from '@/components/SearchBar';
 import { WebSiteSchema } from '@/components/SchemaMarkup';
-import { getAllCities, getAllStateSlugs, getAllStatesWithCounts, getAllSuppliers, getAllTradeCategories, getTradeCoverageCounts } from '@/lib/data';
+import { getAllCities, getAllStateSlugs, getAllStatesWithCounts, getAllSuppliers, getAllTradeCategories, getCityBySlug, getSuppliersByCityAndTrade } from '@/lib/data';
 
 export default function HomePage() {
   const cities = getAllCities();
   const suppliers = getAllSuppliers();
   const states = getAllStatesWithCounts();
   const trades = getAllTradeCategories();
-  const tradeCounts = getTradeCoverageCounts();
+  const tradeCity = getCityBySlug('california', 'san-jose');
   const stateCount = getAllStateSlugs().length;
 
   const featuredCitySlugs = ['san-jose', 'san-francisco', 'oakland', 'fremont', 'houston', 'dallas', 'austin', 'san-antonio', 'fort-worth', 'santa-clara', 'sunnyvale', 'south-san-francisco'];
@@ -44,23 +44,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <h2 className="mb-2 text-center text-2xl font-bold md:text-3xl">Browse by Trade</h2>
-        <p className="mb-10 text-center text-gray-500">Filter suppliers by specialty before you drive to the counter.</p>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {trades.map((trade) => (
-            <Link
-              key={trade.slug}
-              href={`/california/san-jose/${trade.slug}`}
-              className="rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-navy-300 hover:shadow-md"
-            >
-              <h3 className="mb-1 font-bold text-navy-800">{trade.name}</h3>
-              <p className="mb-3 text-sm text-gray-500">{trade.description}</p>
-              <p className="text-xs font-medium uppercase tracking-wide text-navy-600">{tradeCounts[trade.slug]} suppliers</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {tradeCity && (
+        <section className="mx-auto max-w-7xl px-4 py-16">
+          <h2 className="mb-2 text-center text-2xl font-bold md:text-3xl">Browse by Trade in {tradeCity.name}, {tradeCity.stateAbbr}</h2>
+          <p className="mb-10 text-center text-gray-500">Filter suppliers by specialty before you drive to the counter.</p>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {trades.map((trade) => {
+              const count = getSuppliersByCityAndTrade(tradeCity, trade.slug).length;
+              return (
+                <Link
+                  key={trade.slug}
+                  href={`/${tradeCity.stateSlug}/${tradeCity.slug}/${trade.slug}`}
+                  className="rounded-xl border border-gray-200 bg-white p-5 transition-all hover:border-navy-300 hover:shadow-md"
+                >
+                  <h3 className="mb-1 font-bold text-navy-800">{trade.name}</h3>
+                  <p className="mb-3 text-sm text-gray-500">{trade.description}</p>
+                  <p className="text-xs font-medium uppercase tracking-wide text-navy-600">{count} supplier{count === 1 ? '' : 's'}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="bg-white py-16">
         <div className="mx-auto max-w-7xl px-4">
@@ -71,7 +76,7 @@ export default function HomePage() {
               .filter((city) => featuredCitySlugs.includes(city.slug))
               .map((city) => (
                 <Link
-                  key={city.slug}
+                  key={`${city.stateSlug}/${city.slug}`}
                   href={`/${city.stateSlug}/${city.slug}`}
                   className="rounded-xl border border-gray-200 p-5 text-center transition-all hover:border-navy-300 hover:shadow-md"
                 >
